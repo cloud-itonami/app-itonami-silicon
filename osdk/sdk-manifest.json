@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-silicon-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiSilicon",
+  "ontologySha256": "a109be29e631fba5d421d7233c70d6d26cb1ec6951711e7de0bbe9ee40138ea9",
+  "ontologyMetadataSha256": "564e05677aa5f5c606bfde4c010558fb92ec216d3b84d1673afb706a925b340e",
+  "sdkTreeSha256": "ce6473fe7a35c87534f04d44007b303791eb4ece18db727cbb5d9635d5be506c",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "3a6f96669b93c762d212c30855d019b48e7e8cccace720e427192ad732dbb4f9"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "bfa8beead96274eb32a9a1e23a22714783ef8171066c142b9ef1c2e6a8c183e4"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "90252b9da6c2fff63b8aeb0db1e8118edb87fbac339d08057828c93b7b48ff39"
+    },
+    {
+      "path": "sdk/ontology/actions/activateFabCell.ts",
+      "sha256": "b4044220c8feaf4f2f78f4ccff2eb3be06f21fee15874e9f49b54d5d419a876f"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceWaferStage.ts",
+      "sha256": "b64251a1ef48530eacbd86e5f1d6c6892718d420b26f4587952dc9c862c06b61"
+    },
+    {
+      "path": "sdk/ontology/actions/appendLotLedgerEntry.ts",
+      "sha256": "103a05279e1f4275d51030cc8c824b9836255dfeadc53d8f55d812617a123fd7"
+    },
+    {
+      "path": "sdk/ontology/actions/openNewLot.ts",
+      "sha256": "f1a3b76ee8e024dfcc55e5a9f0e50d32e835b87404b7c94360de1d060682fca9"
+    },
+    {
+      "path": "sdk/ontology/actions/publishSocialPost.ts",
+      "sha256": "add4e156b9cbc04f8f3948ac645f700b25d8d6f276b4b9833278228d659ce307"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "c0d5c0031729a6a91e15dcf117d1f5ae90d5787774765d1e67edea916ab254d2"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "95766e7768e9be7a07b0fcc5521e9d11fee8a0a1fa505647d3f7ef7a9fbfc6c8"
+    },
+    {
+      "path": "sdk/ontology/objects/FabCell.ts",
+      "sha256": "ce5c9c0acfd04af2f189983c68e1c327b2526d90b286498709c66528975e2eb0"
+    },
+    {
+      "path": "sdk/ontology/objects/FabFlow.ts",
+      "sha256": "51ea868b03c00f6e8d585f45b86317f66c7bd0ad664ca5b41ce42468ef61dda3"
+    },
+    {
+      "path": "sdk/ontology/objects/FabLot.ts",
+      "sha256": "e139275b52c2993ee06a72967ef749c42daa02a17c108564474dbd3fcef2b39b"
+    },
+    {
+      "path": "sdk/ontology/objects/LotLedgerEntry.ts",
+      "sha256": "c45b72fc5c6f77e5e9ccb40bed40d22cf643cc2b5950c29bb340cad6d03861ac"
+    },
+    {
+      "path": "sdk/ontology/objects/SocialPost.ts",
+      "sha256": "4e6185759606dbeef35b9852b4d7cc70f898a69c631baeef19a794e5cb12bf07"
+    },
+    {
+      "path": "sdk/ontology/objects/Wafer.ts",
+      "sha256": "66ccd6a1faeda87b16c8c6d62fb04a5cbd1eb33a265c8c41a9b784aa13bcbcf8"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
