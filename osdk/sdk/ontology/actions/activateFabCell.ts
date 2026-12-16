@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateFabCell {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capacity: {
-      displayName: 'Capacity';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
+    };
+    capacityUtilization: {
+      displayName: 'CapacityUtilization';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     cellId: {
       displayName: 'CellId';
@@ -34,6 +40,12 @@ export namespace activateFabCell {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    currentState: {
+      displayName: 'CurrentState';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,22 +71,28 @@ export namespace activateFabCell {
       nullable: false;
       type: 'string';
     };
-    isOperational: {
-      displayName: 'IsOperational';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastMaintenanceAt: {
-      displayName: 'LastMaintenanceAt';
+    lastTransitionTs: {
+      displayName: 'LastTransitionTs';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    stateMachineState: {
-      displayName: 'StateMachineState';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -98,16 +116,20 @@ export namespace activateFabCell {
   };
 
   /**
-   * Transitions a fab cell's state machine to operational and begins accepting wafers.
+   * Activates a fab cell for processing, transitioning its state machine to ACTIVE.
    */
   export interface Params {
-    readonly capacity: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capacityUtilization?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly cellId: ActionParam.PrimitiveType<'string'>;
 
     readonly cellType: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly currentState: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -117,11 +139,13 @@ export namespace activateFabCell {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOperational?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastMaintenanceAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastTransitionTs?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly stateMachineState: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +157,7 @@ export namespace activateFabCell {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions a fab cell's state machine to operational and begins accepting wafers.
+     * Activates a fab cell for processing, transitioning its state machine to ACTIVE.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateFabCell.Params,
@@ -148,23 +172,26 @@ export namespace activateFabCell {
 }
 
 /**
- * Transitions a fab cell's state machine to operational and begins accepting wafers.
+ * Activates a fab cell for processing, transitioning its state machine to ACTIVE.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} capacity
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [capacityUtilization]
  * @param {ActionParam.PrimitiveType<"string">} cellId
  * @param {ActionParam.PrimitiveType<"string">} cellType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} currentState
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} [flowId]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isOperational]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastMaintenanceAt]
- * @param {ActionParam.PrimitiveType<"string">} stateMachineState
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastTransitionTs]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} [waferId]
@@ -172,7 +199,7 @@ export namespace activateFabCell {
 export interface activateFabCell extends ActionDefinition<activateFabCell.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateFabCell';
-    description: "Transitions a fab cell's state machine to operational and begins accepting wafers.";
+    description: 'Activates a fab cell for processing, transitioning its state machine to ACTIVE.';
     displayName: 'Activate Fab Cell';
     modifiedEntities: {
       FabCell: {

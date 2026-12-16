@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-fab-cell": {
       "apiName": "activate-fab-cell",
-      "description": "Transitions a fab cell's state machine to operational and begins accepting wafers.",
+      "description": "Activates a fab cell for processing, transitioning its state machine to ACTIVE.",
       "displayName": "Activate Fab Cell",
       "operations": [
         {
@@ -11,13 +11,22 @@
         }
       ],
       "parameters": {
-        "capacity": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Capacity",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capacityUtilization": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CapacityUtilization",
+          "required": false,
           "typeClasses": []
         },
         "cellId": {
@@ -44,6 +53,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "currentState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CurrentState",
           "required": true,
           "typeClasses": []
         },
@@ -127,31 +145,40 @@
             }
           }
         },
-        "isOperational": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsOperational",
-          "required": false,
+          "displayName": "IsActive",
+          "required": true,
           "typeClasses": []
         },
-        "lastMaintenanceAt": {
+        "lastTransitionTs": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastMaintenanceAt",
+          "displayName": "LastTransitionTs",
           "required": false,
           "typeClasses": []
         },
-        "stateMachineState": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StateMachineState",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -187,7 +214,7 @@
     },
     "advance-wafer-stage": {
       "apiName": "advance-wafer-stage",
-      "description": "Advances a wafer to the next processing stage and records a ledger entry.",
+      "description": "Advances a wafer to the next processing stage, appending a ledger entry.",
       "displayName": "Advance Wafer Stage",
       "operations": [
         {
@@ -196,12 +223,39 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "currentStage": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CurrentStage",
+          "required": true,
+          "typeClasses": []
+        },
+        "defectDensity": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DefectDensity",
           "required": true,
           "typeClasses": []
         },
@@ -276,12 +330,12 @@
             }
           }
         },
-        "lastProcessedAt": {
+        "isProcessed": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "LastProcessedAt",
+          "displayName": "IsProcessed",
           "required": false,
           "typeClasses": []
         },
@@ -294,22 +348,31 @@
           "required": true,
           "typeClasses": []
         },
-        "positionIndex": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "PositionIndex",
-          "required": true,
-          "typeClasses": []
-        },
-        "processStage": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProcessStage",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "stageEnteredTs": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "StageEnteredTs",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -338,15 +401,6 @@
           "displayName": "WaferId",
           "required": true,
           "typeClasses": []
-        },
-        "yieldScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "YieldScore",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.advance-wafer-stage",
@@ -354,7 +408,7 @@
     },
     "append-lot-ledger-entry": {
       "apiName": "append-lot-ledger-entry",
-      "description": "Appends a new immutable entry to the lot's traceability ledger.",
+      "description": "Appends an immutable traceability entry to the lot ledger.",
       "displayName": "Append Lot Ledger Entry",
       "operations": [
         {
@@ -369,6 +423,15 @@
           },
           "description": "",
           "displayName": "ActorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -399,12 +462,12 @@
           "required": true,
           "typeClasses": []
         },
-        "eventTimestamp": {
+        "eventTs": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "EventTimestamp",
+          "displayName": "EventTs",
           "required": true,
           "typeClasses": []
         },
@@ -479,6 +542,15 @@
             }
           }
         },
+        "isImmutable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsImmutable",
+          "required": false,
+          "typeClasses": []
+        },
         "lotId": {
           "dataType": {
             "type": "string"
@@ -488,12 +560,21 @@
           "required": true,
           "typeClasses": []
         },
-        "payloadHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PayloadHash",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -521,7 +602,7 @@
     },
     "open-new-lot": {
       "apiName": "open-new-lot",
-      "description": "Opens a new fabrication lot with initial wafer count and assigns it to a fab flow.",
+      "description": "Opens a new fabrication lot with initial wafer count and assigns a traceable ledger.",
       "displayName": "Open New Lot",
       "operations": [
         {
@@ -530,6 +611,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -555,6 +645,15 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "entryId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntryId",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -583,6 +682,15 @@
               }
             }
           }
+        },
+        "flowId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FlowId",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -619,12 +727,12 @@
             }
           }
         },
-        "isLocked": {
+        "isTraceable": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsLocked",
+          "displayName": "IsTraceable",
           "required": false,
           "typeClasses": []
         },
@@ -646,21 +754,30 @@
           "required": true,
           "typeClasses": []
         },
-        "openedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "OpenedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "postId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "openedTs": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OpenedTs",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -697,7 +814,7 @@
     },
     "publish-social-post": {
       "apiName": "publish-social-post",
-      "description": "Marks a social post as published and records the publication timestamp.",
+      "description": "Publishes a governed social post artifact through the AT Protocol boundary.",
       "displayName": "Publish Social Post",
       "operations": [
         {
@@ -706,6 +823,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -722,6 +848,15 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "engagementScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "EngagementScore",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -795,13 +930,13 @@
           "required": true,
           "typeClasses": []
         },
-        "postContent": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostContent",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "postId": {
@@ -813,21 +948,30 @@
           "required": true,
           "typeClasses": []
         },
-        "publishedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "PublishedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "relatedLotId": {
+        "postText": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RelatedLotId",
+          "displayName": "PostText",
+          "required": true,
+          "typeClasses": []
+        },
+        "publishedTs": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedTs",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -856,117 +1000,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-silicon under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "FabCell": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -975,21 +1111,39 @@
       },
       "linkTypes": [
         {
-          "apiName": "routedWafers",
+          "apiName": "wafer",
           "cardinality": "ONE",
-          "displayName": "routedWafers",
+          "displayName": "wafer",
           "foreignKeyPropertyApiName": "waferId",
-          "linkTypeRid": "ri.Wafer.wafer-routed-through-cell.FabCell",
+          "linkTypeRid": "ri.Wafer.wafer-processed-by-cell.FabCell",
           "objectTypeApiName": "Wafer",
           "status": "ACTIVE"
         },
         {
-          "apiName": "definingFlow",
+          "apiName": "flow",
           "cardinality": "ONE",
-          "displayName": "definingFlow",
+          "displayName": "flow",
           "foreignKeyPropertyApiName": "flowId",
-          "linkTypeRid": "ri.FabFlow.flow-defines-cell-sequence.FabCell",
+          "linkTypeRid": "ri.FabFlow.fab-flow-routes-through-cell.FabCell",
           "objectTypeApiName": "FabFlow",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.silicon-fab-orchestration-to-repository-anchor.FabCell",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.silicon-fab-orchestration-to-canonical-parent.FabCell",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -997,7 +1151,7 @@
         "aliases": [],
         "apiName": "FabCell",
         "datasources": [],
-        "description": "A fabrication cell (lithography, wafer processing, chip test, or packaging) with its state machine.",
+        "description": "A physical or logical fabrication cell (lithography, wafer processing, chip test, packaging) with a state machine governing transitions.",
         "displayName": "Fab Cell",
         "icon": {
           "color": "#2D72D2",
@@ -1007,12 +1161,24 @@
         "pluralDisplayName": "",
         "primaryKey": "cellId",
         "properties": {
-          "capacity": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "Capacity",
-            "rid": "ri.FabCell.capacity",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FabCell.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capacityUtilization": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CapacityUtilization",
+            "rid": "ri.FabCell.capacityUtilization",
             "status": {
               "type": "active"
             },
@@ -1049,6 +1215,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.FabCell.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currentState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CurrentState",
+            "rid": "ri.FabCell.currentState",
             "status": {
               "type": "active"
             },
@@ -1103,36 +1281,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOperational": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsOperational",
-            "rid": "ri.FabCell.isOperational",
+            "displayName": "IsActive",
+            "rid": "ri.FabCell.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastMaintenanceAt": {
+          "lastTransitionTs": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastMaintenanceAt",
-            "rid": "ri.FabCell.lastMaintenanceAt",
+            "displayName": "LastTransitionTs",
+            "rid": "ri.FabCell.lastTransitionTs",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stateMachineState": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StateMachineState",
-            "rid": "ri.FabCell.stateMachineState",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FabCell.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FabCell.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1185,7 +1375,7 @@
     "FabFlow": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1194,11 +1384,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "orderedCells",
+          "apiName": "routedCells",
           "cardinality": "MANY",
-          "displayName": "orderedCells",
-          "linkTypeRid": "ri.FabFlow.flow-defines-cell-sequence.FabCell",
+          "displayName": "routedCells",
+          "linkTypeRid": "ri.FabFlow.fab-flow-routes-through-cell.FabCell",
           "objectTypeApiName": "FabCell",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "governedLots",
+          "cardinality": "MANY",
+          "displayName": "governedLots",
+          "linkTypeRid": "ri.FabFlow.fab-flow-governs-lot.FabLot",
+          "objectTypeApiName": "FabLot",
           "status": "ACTIVE"
         }
       ],
@@ -1206,7 +1404,7 @@
         "aliases": [],
         "apiName": "FabFlow",
         "datasources": [],
-        "description": "A defined fabrication flow routing wafers through ordered cell stages.",
+        "description": "A defined process flow routing wafers through ordered fab cells with validation gates.",
         "displayName": "Fab Flow",
         "icon": {
           "color": "#2D72D2",
@@ -1216,12 +1414,12 @@
         "pluralDisplayName": "",
         "primaryKey": "flowId",
         "properties": {
-          "activatedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ActivatedAt",
-            "rid": "ri.FabFlow.activatedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FabFlow.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1240,12 +1438,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "createdBy": {
+          "createdAtTs": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "CreatedBy",
-            "rid": "ri.FabFlow.createdBy",
+            "displayName": "CreatedAtTs",
+            "rid": "ri.FabFlow.createdAtTs",
             "status": {
               "type": "active"
             },
@@ -1312,24 +1510,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.FabFlow.isActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FabFlow.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stageCount": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FabFlow.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stepCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "StageCount",
-            "rid": "ri.FabFlow.stageCount",
+            "displayName": "StepCount",
+            "rid": "ri.FabFlow.stepCount",
             "status": {
               "type": "active"
             },
@@ -1370,7 +1580,7 @@
     "FabLot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1387,20 +1597,21 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "ledgerEntries",
-          "cardinality": "MANY",
-          "displayName": "ledgerEntries",
-          "linkTypeRid": "ri.FabLot.lot-ledger-tracks-lot.LotLedgerEntry",
+          "apiName": "lot",
+          "cardinality": "ONE",
+          "displayName": "lot",
+          "foreignKeyPropertyApiName": "entryId",
+          "linkTypeRid": "ri.LotLedgerEntry.lot-ledger-tracks-lot.FabLot",
           "objectTypeApiName": "LotLedgerEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "referencingPost",
+          "apiName": "flow",
           "cardinality": "ONE",
-          "displayName": "referencingPost",
-          "foreignKeyPropertyApiName": "postId",
-          "linkTypeRid": "ri.SocialPost.social-post-references-lot.FabLot",
-          "objectTypeApiName": "SocialPost",
+          "displayName": "flow",
+          "foreignKeyPropertyApiName": "flowId",
+          "linkTypeRid": "ri.FabFlow.fab-flow-governs-lot.FabLot",
+          "objectTypeApiName": "FabFlow",
           "status": "ACTIVE"
         }
       ],
@@ -1408,7 +1619,7 @@
         "aliases": [],
         "apiName": "FabLot",
         "datasources": [],
-        "description": "An append-only lot record tracking a batch of wafers through the fabrication pipeline.",
+        "description": "A batch of wafers tracked through the fabrication pipeline with append-only ledger traceability.",
         "displayName": "Fab Lot",
         "icon": {
           "color": "#2D72D2",
@@ -1418,6 +1629,18 @@
         "pluralDisplayName": "",
         "primaryKey": "lotId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FabLot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1454,12 +1677,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntryId",
+            "rid": "ri.FabLot.entryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.FabLot.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "flowId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FlowId",
+            "rid": "ri.FabLot.flowId",
             "status": {
               "type": "active"
             },
@@ -1478,12 +1725,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isLocked": {
+          "isTraceable": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsLocked",
-            "rid": "ri.FabLot.isLocked",
+            "displayName": "IsTraceable",
+            "rid": "ri.FabLot.isTraceable",
             "status": {
               "type": "active"
             },
@@ -1514,24 +1761,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "openedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "OpenedAt",
-            "rid": "ri.FabLot.openedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FabLot.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postId": {
+          "openedTs": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "OpenedTs",
+            "rid": "ri.FabLot.openedTs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PostId",
-            "rid": "ri.FabLot.postId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FabLot.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1584,7 +1843,7 @@
     "LotLedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1593,11 +1852,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "trackedLot",
-          "cardinality": "ONE",
-          "displayName": "trackedLot",
-          "foreignKeyPropertyApiName": "lotId",
-          "linkTypeRid": "ri.FabLot.lot-ledger-tracks-lot.LotLedgerEntry",
+          "apiName": "ledgerEntries",
+          "cardinality": "MANY",
+          "displayName": "ledgerEntries",
+          "linkTypeRid": "ri.LotLedgerEntry.lot-ledger-tracks-lot.FabLot",
           "objectTypeApiName": "FabLot",
           "status": "ACTIVE"
         }
@@ -1606,7 +1864,7 @@
         "aliases": [],
         "apiName": "LotLedgerEntry",
         "datasources": [],
-        "description": "An append-only ledger entry recording a traceable event in a lot's history.",
+        "description": "An append-only immutable record in the lot traceability ledger.",
         "displayName": "Lot Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1622,6 +1880,18 @@
             },
             "displayName": "ActorId",
             "rid": "ri.LotLedgerEntry.actorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LotLedgerEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1664,12 +1934,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "eventTimestamp": {
+          "eventTs": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "EventTimestamp",
-            "rid": "ri.LotLedgerEntry.eventTimestamp",
+            "displayName": "EventTs",
+            "rid": "ri.LotLedgerEntry.eventTs",
             "status": {
               "type": "active"
             },
@@ -1712,6 +1982,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isImmutable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsImmutable",
+            "rid": "ri.LotLedgerEntry.isImmutable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "lotId": {
             "dataType": {
               "type": "string"
@@ -1724,12 +2006,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PayloadHash",
-            "rid": "ri.LotLedgerEntry.payloadHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LotLedgerEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LotLedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1770,28 +2064,19 @@
     "SocialPost": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
           "propertiesV2": {}
         }
       },
-      "linkTypes": [
-        {
-          "apiName": "referencedLots",
-          "cardinality": "MANY",
-          "displayName": "referencedLots",
-          "linkTypeRid": "ri.SocialPost.social-post-references-lot.FabLot",
-          "objectTypeApiName": "FabLot",
-          "status": "ACTIVE"
-        }
-      ],
+      "linkTypes": [],
       "objectType": {
         "aliases": [],
         "apiName": "SocialPost",
         "datasources": [],
-        "description": "A social media post generated by the silicon actor for external communication.",
+        "description": "A governed social media post artifact within the AT Protocol lexicon boundary.",
         "displayName": "Social Post",
         "icon": {
           "color": "#2D72D2",
@@ -1801,6 +2086,18 @@
         "pluralDisplayName": "",
         "primaryKey": "postId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialPost.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1819,6 +2116,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SocialPost.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "engagementScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "EngagementScore",
+            "rid": "ri.SocialPost.engagementScore",
             "status": {
               "type": "active"
             },
@@ -1861,12 +2170,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postContent": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PostContent",
-            "rid": "ri.SocialPost.postContent",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialPost.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1885,24 +2194,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publishedAt": {
+          "postText": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "PublishedAt",
-            "rid": "ri.SocialPost.publishedAt",
+            "displayName": "PostText",
+            "rid": "ri.SocialPost.postText",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "relatedLotId": {
+          "publishedTs": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedTs",
+            "rid": "ri.SocialPost.publishedTs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RelatedLotId",
-            "rid": "ri.SocialPost.relatedLotId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialPost.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1943,7 +2264,7 @@
     "Wafer": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1952,19 +2273,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentLot",
+          "apiName": "lot",
           "cardinality": "ONE",
-          "displayName": "parentLot",
+          "displayName": "lot",
           "foreignKeyPropertyApiName": "lotId",
           "linkTypeRid": "ri.FabLot.lot-contains-wafer.Wafer",
           "objectTypeApiName": "FabLot",
           "status": "ACTIVE"
         },
         {
-          "apiName": "assignedCells",
+          "apiName": "processingCells",
           "cardinality": "MANY",
-          "displayName": "assignedCells",
-          "linkTypeRid": "ri.Wafer.wafer-routed-through-cell.FabCell",
+          "displayName": "processingCells",
+          "linkTypeRid": "ri.Wafer.wafer-processed-by-cell.FabCell",
           "objectTypeApiName": "FabCell",
           "status": "ACTIVE"
         }
@@ -1983,12 +2304,48 @@
         "pluralDisplayName": "",
         "primaryKey": "waferId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Wafer.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.Wafer.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currentStage": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CurrentStage",
+            "rid": "ri.Wafer.currentStage",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "defectDensity": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DefectDensity",
+            "rid": "ri.Wafer.defectDensity",
             "status": {
               "type": "active"
             },
@@ -2031,12 +2388,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastProcessedAt": {
+          "isProcessed": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastProcessedAt",
-            "rid": "ri.Wafer.lastProcessedAt",
+            "displayName": "IsProcessed",
+            "rid": "ri.Wafer.isProcessed",
             "status": {
               "type": "active"
             },
@@ -2055,24 +2412,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "positionIndex": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "PositionIndex",
-            "rid": "ri.Wafer.positionIndex",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Wafer.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "processStage": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProcessStage",
-            "rid": "ri.Wafer.processStage",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Wafer.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stageEnteredTs": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StageEnteredTs",
+            "rid": "ri.Wafer.stageEnteredTs",
             "status": {
               "type": "active"
             },
@@ -2114,18 +2483,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "yieldScore": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "YieldScore",
-            "rid": "ri.Wafer.yieldScore",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.Wafer",
@@ -2133,54 +2490,176 @@
         "titleProperty": "waferId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "siliconFabOrchestrationGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "siliconFabOrchestrationGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.silicon-fab-orchestration-to-repository-anchor.FabCell",
+          "objectTypeApiName": "FabCell",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "siliconFabOrchestrationDomainItems",
+          "cardinality": "MANY",
+          "displayName": "siliconFabOrchestrationDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.silicon-fab-orchestration-to-canonical-parent.FabCell",
+          "objectTypeApiName": "FabCell",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSilicon",
-    "description": "Ternary silicon-fab orchestration ontology covering lithography, wafer processing, chip test, packaging, and append-only lot traceability for the Itonami silicon actor.",
+    "description": "Governed ontology for ternary silicon-fab orchestration covering lithography, wafer processing, chip test, packaging, and append-only lot traceability.",
     "displayName": "Silicon Fab Orchestration Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-silicon-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

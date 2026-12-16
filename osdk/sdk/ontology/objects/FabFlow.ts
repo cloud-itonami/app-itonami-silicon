@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FabCell } from './FabCell.js';
+import type { FabLot } from './FabLot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,32 @@ import type {
 
 export namespace FabFlow {
   export type PropertyKeys =
-    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'createdBy'
+    | 'createdAtTs'
     | 'egressPermitted'
     | 'executionMode'
     | 'flowId'
     | 'flowName'
     | 'governanceStatus'
-    | 'isActive'
-    | 'stageCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'stepCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly orderedCells: FabCell.ObjectSet;
+    readonly governedLots: FabLot.ObjectSet;
+    readonly routedCells: FabCell.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActivatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activatedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +53,9 @@ export namespace FabFlow {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedBy'
+     *   display name: 'CreatedAtTs'
      */
-    readonly createdBy: $PropType['string'] | undefined;
+    readonly createdAtTs: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +89,21 @@ export namespace FabFlow {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StageCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly stageCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StepCount'
+     */
+    readonly stepCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +146,7 @@ export interface FabFlow extends $ObjectTypeDefinition {
     strictProps: FabFlow.StrictProps;
     requiredProps: 'flowId';
     apiName: 'FabFlow';
-    description: 'A defined fabrication flow routing wafers through ordered cell stages.';
+    description: 'A defined process flow routing wafers through ordered fab cells with validation gates.';
     displayName: 'Fab Flow';
     icon: {
       type: 'blueprint';
@@ -146,13 +155,14 @@ export interface FabFlow extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      orderedCells: $ObjectMetadata.Link<FabCell, true>;
+      governedLots: $ObjectMetadata.Link<FabLot, true>;
+      routedCells: $ObjectMetadata.Link<FabCell, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'flowId';
@@ -161,9 +171,9 @@ export interface FabFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActivatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +183,9 @@ export interface FabFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedBy'
+       *   display name: 'CreatedAtTs'
        */
-      createdBy: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAtTs: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +219,21 @@ export interface FabFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StageCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      stageCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StepCount'
+       */
+      stepCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

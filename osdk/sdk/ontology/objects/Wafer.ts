@@ -18,31 +18,52 @@ import type {
 
 export namespace Wafer {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentStage'
+    | 'defectDensity'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastProcessedAt'
+    | 'isProcessed'
     | 'lotId'
-    | 'positionIndex'
-    | 'processStage'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'stageEnteredTs'
     | 'updatedAt'
     | 'validationDigest'
-    | 'waferId'
-    | 'yieldScore';
+    | 'waferId';
 
   export interface Links {
-    readonly assignedCells: FabCell.ObjectSet;
-    readonly parentLot: $SingleLinkAccessor<FabLot>;
+    readonly lot: $SingleLinkAccessor<FabLot>;
+    readonly processingCells: FabCell.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentStage'
+     */
+    readonly currentStage: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DefectDensity'
+     */
+    readonly defectDensity: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -64,9 +85,9 @@ export namespace Wafer {
     /**
      *   property status: active
      *
-     *   display name: 'LastProcessedAt'
+     *   display name: 'IsProcessed'
      */
-    readonly lastProcessedAt: $PropType['timestamp'] | undefined;
+    readonly isProcessed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +97,21 @@ export namespace Wafer {
     /**
      *   property status: active
      *
-     *   display name: 'PositionIndex'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly positionIndex: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcessStage'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly processStage: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StageEnteredTs'
+     */
+    readonly stageEnteredTs: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -103,12 +130,6 @@ export namespace Wafer {
      *   display name: 'WaferId'
      */
     readonly waferId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'YieldScore'
-     */
-    readonly yieldScore: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -148,14 +169,14 @@ export interface Wafer extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedCells: $ObjectMetadata.Link<FabCell, true>;
-      parentLot: $ObjectMetadata.Link<FabLot, false>;
+      lot: $ObjectMetadata.Link<FabLot, false>;
+      processingCells: $ObjectMetadata.Link<FabCell, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'waferId';
@@ -164,9 +185,27 @@ export interface Wafer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentStage'
+       */
+      currentStage: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DefectDensity'
+       */
+      defectDensity: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,9 +227,9 @@ export interface Wafer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastProcessedAt'
+       *   display name: 'IsProcessed'
        */
-      lastProcessedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isProcessed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +239,21 @@ export interface Wafer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PositionIndex'
+       *   display name: 'OntologyVerificationState'
        */
-      positionIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcessStage'
+       *   display name: 'RepositoryAnchorId'
        */
-      processStage: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StageEnteredTs'
+       */
+      stageEnteredTs: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,12 +272,6 @@ export interface Wafer extends $ObjectTypeDefinition {
        *   display name: 'WaferId'
        */
       waferId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'YieldScore'
-       */
-      yieldScore: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.Wafer';
     status: 'ACTIVE';

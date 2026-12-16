@@ -18,20 +18,23 @@ import type {
 export namespace LotLedgerEntry {
   export type PropertyKeys =
     | 'actorId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entryId'
-    | 'eventTimestamp'
+    | 'eventTs'
     | 'eventType'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isImmutable'
     | 'lotId'
-    | 'payloadHash'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly trackedLot: $SingleLinkAccessor<FabLot>;
+    readonly ledgerEntries: FabLot.ObjectSet;
   }
 
   export interface Props {
@@ -41,6 +44,12 @@ export namespace LotLedgerEntry {
      *   display name: 'ActorId'
      */
     readonly actorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +71,9 @@ export namespace LotLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EventTimestamp'
+     *   display name: 'EventTs'
      */
-    readonly eventTimestamp: $PropType['timestamp'] | undefined;
+    readonly eventTs: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +95,27 @@ export namespace LotLedgerEntry {
     /**
      *   property status: active
      *
+     *   display name: 'IsImmutable'
+     */
+    readonly isImmutable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LotId'
      */
     readonly lotId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface LotLedgerEntry extends $ObjectTypeDefinition {
     strictProps: LotLedgerEntry.StrictProps;
     requiredProps: 'entryId';
     apiName: 'LotLedgerEntry';
-    description: "An append-only ledger entry recording a traceable event in a lot's history.";
+    description: 'An append-only immutable record in the lot traceability ledger.';
     displayName: 'Lot Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface LotLedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      trackedLot: $ObjectMetadata.Link<FabLot, false>;
+      ledgerEntries: $ObjectMetadata.Link<FabLot, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entryId';
@@ -164,6 +185,12 @@ export interface LotLedgerEntry extends $ObjectTypeDefinition {
        *   display name: 'ActorId'
        */
       actorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +212,9 @@ export interface LotLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EventTimestamp'
+       *   display name: 'EventTs'
        */
-      eventTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      eventTs: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +236,27 @@ export interface LotLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsImmutable'
+       */
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LotId'
        */
       lotId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadHash'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

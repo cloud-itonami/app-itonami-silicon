@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,60 +34,155 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-silicon under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objFabCell = defineObject({
+  apiName: "FabCell",
+  displayName: "Fab Cell",
+  pluralDisplayName: "Fab Cells",
+  description: "A physical or logical fabrication cell (lithography, wafer processing, chip test, packaging) with a state machine governing transitions.",
+  primaryKeyPropertyApiName: "cellId",
+  titlePropertyApiName: "cellId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    cellId: str(),
+    cellType: str(),
+    currentState: str(),
+    isActive: bool(),
+    lastTransitionTs: ts(),
+    capacityUtilization: dbl(),
+    waferId: str(),
+    flowId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objFabFlow = defineObject({
+  apiName: "FabFlow",
+  displayName: "Fab Flow",
+  pluralDisplayName: "Fab Flows",
+  description: "A defined process flow routing wafers through ordered fab cells with validation gates.",
+  primaryKeyPropertyApiName: "flowId",
+  titlePropertyApiName: "flowId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    flowId: str(),
+    flowName: str(),
+    stepCount: int(),
+    createdAtTs: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objFabLot = defineObject({
   apiName: "FabLot",
   displayName: "Fab Lot",
   pluralDisplayName: "Fab Lots",
-  description: "An append-only lot record tracking a batch of wafers through the fabrication pipeline.",
+  description: "A batch of wafers tracked through the fabrication pipeline with append-only ledger traceability.",
   primaryKeyPropertyApiName: "lotId",
   titlePropertyApiName: "lotId",
   implementsInterfaces: interfaceMapping,
@@ -93,13 +191,17 @@ export const objFabLot = defineObject({
     lotName: str(),
     waferCount: int(),
     currentStage: str(),
-    openedAt: ts(),
-    isLocked: bool(),
-    postId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    openedTs: ts(),
+    isTraceable: bool(),
+    entryId: str(),
+    flowId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -116,64 +218,17 @@ export const objWafer = defineObject({
   properties: {
     waferId: str(),
     lotId: str(),
-    positionIndex: int(),
-    processStage: str(),
-    yieldScore: dbl(),
-    lastProcessedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFabCell = defineObject({
-  apiName: "FabCell",
-  displayName: "Fab Cell",
-  pluralDisplayName: "Fab Cells",
-  description: "A fabrication cell (lithography, wafer processing, chip test, or packaging) with its state machine.",
-  primaryKeyPropertyApiName: "cellId",
-  titlePropertyApiName: "cellId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    cellId: str(),
-    cellType: str(),
-    stateMachineState: str(),
-    capacity: int(),
-    isOperational: bool(),
-    lastMaintenanceAt: ts(),
-    waferId: str(),
-    flowId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFabFlow = defineObject({
-  apiName: "FabFlow",
-  displayName: "Fab Flow",
-  pluralDisplayName: "Fab Flows",
-  description: "A defined fabrication flow routing wafers through ordered cell stages.",
-  primaryKeyPropertyApiName: "flowId",
-  titlePropertyApiName: "flowId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    flowId: str(),
-    flowName: str(),
-    stageCount: int(),
-    isActive: bool(),
-    createdBy: str(),
-    activatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    currentStage: str(),
+    defectDensity: dbl(),
+    stageEnteredTs: ts(),
+    isProcessed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,7 +238,7 @@ export const objLotLedgerEntry = defineObject({
   apiName: "LotLedgerEntry",
   displayName: "Lot Ledger Entry",
   pluralDisplayName: "Lot Ledger Entrys",
-  description: "An append-only ledger entry recording a traceable event in a lot's history.",
+  description: "An append-only immutable record in the lot traceability ledger.",
   primaryKeyPropertyApiName: "entryId",
   titlePropertyApiName: "entryId",
   implementsInterfaces: interfaceMapping,
@@ -191,13 +246,16 @@ export const objLotLedgerEntry = defineObject({
     entryId: str(),
     lotId: str(),
     eventType: str(),
-    eventTimestamp: ts(),
+    eventTs: ts(),
     actorId: str(),
-    payloadHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isImmutable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,20 +265,23 @@ export const objSocialPost = defineObject({
   apiName: "SocialPost",
   displayName: "Social Post",
   pluralDisplayName: "Social Posts",
-  description: "A social media post generated by the silicon actor for external communication.",
+  description: "A governed social media post artifact within the AT Protocol lexicon boundary.",
   primaryKeyPropertyApiName: "postId",
   titlePropertyApiName: "postId",
   implementsInterfaces: interfaceMapping,
   properties: {
     postId: str(),
-    postContent: str(),
-    publishedAt: ts(),
+    postText: str(),
+    publishedTs: ts(),
     isPublished: bool(),
-    relatedLotId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    engagementScore: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -240,55 +301,55 @@ export const linkLotContainsWafer = defineLink({
   toMany: {
     object: objWafer,
     metadata: {
-      apiName: "parentLot",
-      displayName: "parentLot",
-      pluralDisplayName: "parentLot",
+      apiName: "lot",
+      displayName: "lot",
+      pluralDisplayName: "lot",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "lotId",
 });
 
-export const linkWaferRoutedThroughCell = defineLink({
-  apiName: "waferRoutedThroughCell",
+export const linkWaferProcessedByCell = defineLink({
+  apiName: "waferProcessedByCell",
   one: {
     object: objWafer,
     metadata: {
-      apiName: "assignedCells",
-      displayName: "assignedCells",
-      pluralDisplayName: "assignedCells",
+      apiName: "processingCells",
+      displayName: "processingCells",
+      pluralDisplayName: "processingCells",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFabCell,
     metadata: {
-      apiName: "routedWafers",
-      displayName: "routedWafers",
-      pluralDisplayName: "routedWafers",
+      apiName: "wafer",
+      displayName: "wafer",
+      pluralDisplayName: "wafer",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "waferId",
 });
 
-export const linkFlowDefinesCellSequence = defineLink({
-  apiName: "flowDefinesCellSequence",
+export const linkFabFlowRoutesThroughCell = defineLink({
+  apiName: "fabFlowRoutesThroughCell",
   one: {
     object: objFabFlow,
     metadata: {
-      apiName: "orderedCells",
-      displayName: "orderedCells",
-      pluralDisplayName: "orderedCells",
+      apiName: "routedCells",
+      displayName: "routedCells",
+      pluralDisplayName: "routedCells",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFabCell,
     metadata: {
-      apiName: "definingFlow",
-      displayName: "definingFlow",
-      pluralDisplayName: "definingFlow",
+      apiName: "flow",
+      displayName: "flow",
+      pluralDisplayName: "flow",
       visibility: "NORMAL",
     },
   },
@@ -298,7 +359,7 @@ export const linkFlowDefinesCellSequence = defineLink({
 export const linkLotLedgerTracksLot = defineLink({
   apiName: "lotLedgerTracksLot",
   one: {
-    object: objFabLot,
+    object: objLotLedgerEntry,
     metadata: {
       apiName: "ledgerEntries",
       displayName: "ledgerEntries",
@@ -307,45 +368,91 @@ export const linkLotLedgerTracksLot = defineLink({
     },
   },
   toMany: {
-    object: objLotLedgerEntry,
+    object: objFabLot,
     metadata: {
-      apiName: "trackedLot",
-      displayName: "trackedLot",
-      pluralDisplayName: "trackedLot",
+      apiName: "lot",
+      displayName: "lot",
+      pluralDisplayName: "lot",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "lotId",
+  manyForeignKeyProperty: "entryId",
 });
 
-export const linkSocialPostReferencesLot = defineLink({
-  apiName: "socialPostReferencesLot",
+export const linkFabFlowGovernsLot = defineLink({
+  apiName: "fabFlowGovernsLot",
   one: {
-    object: objSocialPost,
+    object: objFabFlow,
     metadata: {
-      apiName: "referencedLots",
-      displayName: "referencedLots",
-      pluralDisplayName: "referencedLots",
+      apiName: "governedLots",
+      displayName: "governedLots",
+      pluralDisplayName: "governedLots",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFabLot,
     metadata: {
-      apiName: "referencingPost",
-      displayName: "referencingPost",
-      pluralDisplayName: "referencingPost",
+      apiName: "flow",
+      displayName: "flow",
+      pluralDisplayName: "flow",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "postId",
+  manyForeignKeyProperty: "flowId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "siliconFabOrchestrationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "siliconFabOrchestrationGovernedRecords",
+      displayName: "siliconFabOrchestrationGovernedRecords",
+      pluralDisplayName: "siliconFabOrchestrationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFabCell,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "siliconFabOrchestrationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "siliconFabOrchestrationDomainItems",
+      displayName: "siliconFabOrchestrationDomainItems",
+      pluralDisplayName: "siliconFabOrchestrationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFabCell,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionOpenNewLot = defineCreateObjectAction({
   objectType: objFabLot,
   apiName: "open-new-lot",
   displayName: "Open New Lot",
-  description: "Opens a new fabrication lot with initial wafer count and assigns it to a fab flow.",
+  description: "Opens a new fabrication lot with initial wafer count and assigns a traceable ledger.",
   status: "active",
   parameterConfiguration: {
     lotId: reqStr(),
@@ -364,13 +471,13 @@ export const actionAdvanceWaferStage = defineCreateObjectAction({
   objectType: objWafer,
   apiName: "advance-wafer-stage",
   displayName: "Advance Wafer Stage",
-  description: "Advances a wafer to the next processing stage and records a ledger entry.",
+  description: "Advances a wafer to the next processing stage, appending a ledger entry.",
   status: "active",
   parameterConfiguration: {
     waferId: reqStr(),
     lotId: reqStr(),
-    positionIndex: reqInt(),
-    processStage: reqStr(),
+    currentStage: reqStr(),
+    defectDensity: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -383,13 +490,13 @@ export const actionActivateFabCell = defineCreateObjectAction({
   objectType: objFabCell,
   apiName: "activate-fab-cell",
   displayName: "Activate Fab Cell",
-  description: "Transitions a fab cell's state machine to operational and begins accepting wafers.",
+  description: "Activates a fab cell for processing, transitioning its state machine to ACTIVE.",
   status: "active",
   parameterConfiguration: {
     cellId: reqStr(),
     cellType: reqStr(),
-    stateMachineState: reqStr(),
-    capacity: reqInt(),
+    currentState: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -402,13 +509,13 @@ export const actionAppendLotLedgerEntry = defineCreateObjectAction({
   objectType: objLotLedgerEntry,
   apiName: "append-lot-ledger-entry",
   displayName: "Append Lot Ledger Entry",
-  description: "Appends a new immutable entry to the lot's traceability ledger.",
+  description: "Appends an immutable traceability entry to the lot ledger.",
   status: "active",
   parameterConfiguration: {
     entryId: reqStr(),
     lotId: reqStr(),
     eventType: reqStr(),
-    eventTimestamp: reqTs(),
+    eventTs: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -421,12 +528,12 @@ export const actionPublishSocialPost = defineCreateObjectAction({
   objectType: objSocialPost,
   apiName: "publish-social-post",
   displayName: "Publish Social Post",
-  description: "Marks a social post as published and records the publication timestamp.",
+  description: "Publishes a governed social post artifact through the AT Protocol boundary.",
   status: "active",
   parameterConfiguration: {
     postId: reqStr(),
-    postContent: reqStr(),
-    publishedAt: reqTs(),
+    postText: reqStr(),
+    publishedTs: reqTs(),
     isPublished: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),

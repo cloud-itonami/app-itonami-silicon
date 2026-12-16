@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Wafer } from './Wafer.js';
 import type { FabFlow } from './FabFlow.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,33 +20,44 @@ import type {
 
 export namespace FabCell {
   export type PropertyKeys =
-    | 'capacity'
+    | 'canonicalTargetId'
+    | 'capacityUtilization'
     | 'cellId'
     | 'cellType'
     | 'createdAt'
+    | 'currentState'
     | 'egressPermitted'
     | 'executionMode'
     | 'flowId'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'lastMaintenanceAt'
-    | 'stateMachineState'
+    | 'isActive'
+    | 'lastTransitionTs'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'waferId';
 
   export interface Links {
-    readonly definingFlow: $SingleLinkAccessor<FabFlow>;
-    readonly routedWafers: $SingleLinkAccessor<Wafer>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly flow: $SingleLinkAccessor<FabFlow>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly wafer: $SingleLinkAccessor<Wafer>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Capacity'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capacity: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapacityUtilization'
+     */
+    readonly capacityUtilization: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -63,6 +76,12 @@ export namespace FabCell {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentState'
+     */
+    readonly currentState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -90,21 +109,27 @@ export namespace FabCell {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'IsActive'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastMaintenanceAt'
+     *   display name: 'LastTransitionTs'
      */
-    readonly lastMaintenanceAt: $PropType['timestamp'] | undefined;
+    readonly lastTransitionTs: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StateMachineState'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly stateMachineState: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -153,7 +178,7 @@ export interface FabCell extends $ObjectTypeDefinition {
     strictProps: FabCell.StrictProps;
     requiredProps: 'cellId';
     apiName: 'FabCell';
-    description: 'A fabrication cell (lithography, wafer processing, chip test, or packaging) with its state machine.';
+    description: 'A physical or logical fabrication cell (lithography, wafer processing, chip test, packaging) with a state machine governing transitions.';
     displayName: 'Fab Cell';
     icon: {
       type: 'blueprint';
@@ -162,14 +187,16 @@ export interface FabCell extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      definingFlow: $ObjectMetadata.Link<FabFlow, false>;
-      routedWafers: $ObjectMetadata.Link<Wafer, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      flow: $ObjectMetadata.Link<FabFlow, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      wafer: $ObjectMetadata.Link<Wafer, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'cellId';
@@ -178,9 +205,15 @@ export interface FabCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Capacity'
+       *   display name: 'CanonicalTargetId'
        */
-      capacity: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapacityUtilization'
+       */
+      capacityUtilization: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +232,12 @@ export interface FabCell extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentState'
+       */
+      currentState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -226,21 +265,27 @@ export interface FabCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'IsActive'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastMaintenanceAt'
+       *   display name: 'LastTransitionTs'
        */
-      lastMaintenanceAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastTransitionTs: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StateMachineState'
+       *   display name: 'OntologyVerificationState'
        */
-      stateMachineState: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
