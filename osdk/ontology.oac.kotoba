@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-silicon")
   (:iri-base "https://itonami.cloud/ns/silicon-fab-orchestration#")
-
-  (class :silicon-fab-orchestration/FabLot
-    (:extends [:kotoba/Resource])
-    (:implements [:silicon-fab-orchestration/DomainGovernedArtifact])
-    (:primary-key :silicon-fab-orchestration/lotId)
-    (:required [:silicon-fab-orchestration/lotId :silicon-fab-orchestration/lotName :silicon-fab-orchestration/waferCount :silicon-fab-orchestration/currentStage :silicon-fab-orchestration/openedAt :silicon-fab-orchestration/isLocked :silicon-fab-orchestration/postId])
-    (:invariant "A lot must transition through stages in order and cannot skip stages.")
-    (:meaning "Governs the state transitions of a FabLot from opening through completion."))
-
-  (class :silicon-fab-orchestration/Wafer
-    (:extends [:kotoba/Resource])
-    (:implements [:silicon-fab-orchestration/DomainGovernedArtifact])
-    (:primary-key :silicon-fab-orchestration/waferId)
-    (:required [:silicon-fab-orchestration/waferId :silicon-fab-orchestration/lotId :silicon-fab-orchestration/positionIndex :silicon-fab-orchestration/processStage :silicon-fab-orchestration/yieldScore :silicon-fab-orchestration/lastProcessedAt])
-    (:invariant "Every wafer must have at least one ledger entry before reaching packaging stage.")
-    (:meaning "Ensures each wafer maintains traceability through its processing history."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :silicon-fab-orchestration/FabCell
     (:extends [:kotoba/Resource])
-    (:implements [:silicon-fab-orchestration/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :silicon-fab-orchestration/cellId)
-    (:required [:silicon-fab-orchestration/cellId :silicon-fab-orchestration/cellType :silicon-fab-orchestration/stateMachineState :silicon-fab-orchestration/capacity :silicon-fab-orchestration/isOperational :silicon-fab-orchestration/lastMaintenanceAt :silicon-fab-orchestration/waferId :silicon-fab-orchestration/flowId])
-    (:invariant "A cell cannot accept a wafer if its current load equals or exceeds capacity.")
-    (:meaning "Enforces capacity limits on fab cells before accepting new wafers."))
+    (:required [:silicon-fab-orchestration/cellId :silicon-fab-orchestration/cellType :silicon-fab-orchestration/currentState :silicon-fab-orchestration/isActive :silicon-fab-orchestration/lastTransitionTs :silicon-fab-orchestration/capacityUtilization :silicon-fab-orchestration/waferId :silicon-fab-orchestration/flowId])
+    (:invariant "A cell may only transition from ACTIVE to MAINTENANCE when no wafer is currently in-process.")
+    (:meaning "Governs state transitions for a fab cell (IDLE → ACTIVE → MAINTENANCE → DECOMMISSIONED)."))
 
   (class :silicon-fab-orchestration/FabFlow
     (:extends [:kotoba/Resource])
-    (:implements [:silicon-fab-orchestration/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :silicon-fab-orchestration/flowId)
-    (:required [:silicon-fab-orchestration/flowId :silicon-fab-orchestration/flowName :silicon-fab-orchestration/stageCount :silicon-fab-orchestration/isActive :silicon-fab-orchestration/createdBy :silicon-fab-orchestration/activatedAt])
-    (:invariant "Once a ledger entry is written, it must never be modified or deleted.")
-    (:meaning "Guarantees that lot ledger entries are append-only and tamper-evident."))
+    (:required [:silicon-fab-orchestration/flowId :silicon-fab-orchestration/flowName :silicon-fab-orchestration/stepCount :silicon-fab-orchestration/createdAtTs])
+    (:invariant "A wafer cannot advance to a stage that is not the next valid stage in its assigned fab flow.")
+    (:meaning "Manages wafer stage advancement and defect tracking within a lot."))
+
+  (class :silicon-fab-orchestration/FabLot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :silicon-fab-orchestration/lotId)
+    (:required [:silicon-fab-orchestration/lotId :silicon-fab-orchestration/lotName :silicon-fab-orchestration/waferCount :silicon-fab-orchestration/currentStage :silicon-fab-orchestration/openedTs :silicon-fab-orchestration/isTraceable :silicon-fab-orchestration/entryId :silicon-fab-orchestration/flowId])
+    (:invariant "Ledger entries are strictly append-only; no entry may be modified or deleted after sealing.")
+    (:meaning "Maintains the append-only immutable traceability record for a fab lot."))
+
+  (class :silicon-fab-orchestration/Wafer
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :silicon-fab-orchestration/waferId)
+    (:required [:silicon-fab-orchestration/waferId :silicon-fab-orchestration/lotId :silicon-fab-orchestration/currentStage :silicon-fab-orchestration/defectDensity :silicon-fab-orchestration/stageEnteredTs :silicon-fab-orchestration/isProcessed])
+    (:invariant "A flow in VALIDATE_ONLY mode must not dispatch any real equipment commands.")
+    (:meaning "Validates flow definitions and enforces execution mode gates (VALIDATE_ONLY vs VALIDATE_AND_EXECUTE)."))
 
   (class :silicon-fab-orchestration/LotLedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:silicon-fab-orchestration/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :silicon-fab-orchestration/entryId)
-    (:required [:silicon-fab-orchestration/entryId :silicon-fab-orchestration/lotId :silicon-fab-orchestration/eventType :silicon-fab-orchestration/eventTimestamp :silicon-fab-orchestration/actorId :silicon-fab-orchestration/payloadHash])
-    (:invariant "A flow cannot be activated unless all referenced cells are operational.")
-    (:meaning "Controls when a fab flow can be activated and which cells it may reference."))
+    (:required [:silicon-fab-orchestration/entryId :silicon-fab-orchestration/lotId :silicon-fab-orchestration/eventType :silicon-fab-orchestration/eventTs :silicon-fab-orchestration/actorId :silicon-fab-orchestration/isImmutable])
+    (:invariant "A social post must pass content validation before its isPublished flag may be set to true.")
+    (:meaning "Governs publication of social post artifacts within the AT Protocol lexicon boundary."))
 
   (class :silicon-fab-orchestration/SocialPost
     (:extends [:kotoba/Resource])
-    (:implements [:silicon-fab-orchestration/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :silicon-fab-orchestration/postId)
-    (:required [:silicon-fab-orchestration/postId :silicon-fab-orchestration/postContent :silicon-fab-orchestration/publishedAt :silicon-fab-orchestration/isPublished :silicon-fab-orchestration/relatedLotId])
+    (:required [:silicon-fab-orchestration/postId :silicon-fab-orchestration/postText :silicon-fab-orchestration/publishedTs :silicon-fab-orchestration/isPublished :silicon-fab-orchestration/engagementScore])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A social media post generated by the silicon actor for external communication."))
+    (:meaning "A governed social media post artifact within the AT Protocol lexicon boundary."))
 
   (relation :silicon-fab-orchestration/lotContainsWafer
     (:from :silicon-fab-orchestration/FabLot)
     (:to :silicon-fab-orchestration/Wafer)
     (:foreign-key :silicon-fab-orchestration/lotId))
 
-  (relation :silicon-fab-orchestration/waferRoutedThroughCell
+  (relation :silicon-fab-orchestration/waferProcessedByCell
     (:from :silicon-fab-orchestration/Wafer)
     (:to :silicon-fab-orchestration/FabCell)
     (:foreign-key :silicon-fab-orchestration/waferId))
 
-  (relation :silicon-fab-orchestration/flowDefinesCellSequence
+  (relation :silicon-fab-orchestration/fabFlowRoutesThroughCell
     (:from :silicon-fab-orchestration/FabFlow)
     (:to :silicon-fab-orchestration/FabCell)
     (:foreign-key :silicon-fab-orchestration/flowId))
 
   (relation :silicon-fab-orchestration/lotLedgerTracksLot
-    (:from :silicon-fab-orchestration/FabLot)
-    (:to :silicon-fab-orchestration/LotLedgerEntry)
-    (:foreign-key :silicon-fab-orchestration/lotId))
-
-  (relation :silicon-fab-orchestration/socialPostReferencesLot
-    (:from :silicon-fab-orchestration/SocialPost)
+    (:from :silicon-fab-orchestration/LotLedgerEntry)
     (:to :silicon-fab-orchestration/FabLot)
-    (:foreign-key :silicon-fab-orchestration/postId))
+    (:foreign-key :silicon-fab-orchestration/entryId))
+
+  (relation :silicon-fab-orchestration/fabFlowGovernsLot
+    (:from :silicon-fab-orchestration/FabFlow)
+    (:to :silicon-fab-orchestration/FabLot)
+    (:foreign-key :silicon-fab-orchestration/flowId))
+
+  (cross-relation :silicon-fab-orchestration/siliconFabOrchestrationToRepositoryAnchor
+    (:from :silicon-fab-orchestration/FabCell)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :silicon-fab-orchestration/repositoryAnchorId))
+
+  (cross-relation :silicon-fab-orchestration/siliconFabOrchestrationToCanonicalParent
+    (:from :silicon-fab-orchestration/FabCell)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :silicon-fab-orchestration/canonicalTargetId))
 
   (action :silicon-fab-orchestration/open-new-lot
     (:target :silicon-fab-orchestration/FabLot)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Opens a new fabrication lot with initial wafer count and assigns it to a fab flow."))
+    (:meaning "Opens a new fabrication lot with initial wafer count and assigns a traceable ledger."))
 
   (action :silicon-fab-orchestration/advance-wafer-stage
     (:target :silicon-fab-orchestration/Wafer)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Advances a wafer to the next processing stage and records a ledger entry."))
+    (:meaning "Advances a wafer to the next processing stage, appending a ledger entry."))
 
   (action :silicon-fab-orchestration/activate-fab-cell
     (:target :silicon-fab-orchestration/FabCell)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a fab cell's state machine to operational and begins accepting wafers."))
+    (:meaning "Activates a fab cell for processing, transitioning its state machine to ACTIVE."))
 
   (action :silicon-fab-orchestration/append-lot-ledger-entry
     (:target :silicon-fab-orchestration/LotLedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends a new immutable entry to the lot's traceability ledger."))
+    (:meaning "Appends an immutable traceability entry to the lot ledger."))
 
   (action :silicon-fab-orchestration/publish-social-post
     (:target :silicon-fab-orchestration/SocialPost)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a social post as published and records the publication timestamp."))
+    (:meaning "Publishes a governed social post artifact through the AT Protocol boundary."))
 
 )

@@ -17,6 +17,12 @@ export namespace appendLotLedgerEntry {
       nullable: true;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,8 +41,8 @@ export namespace appendLotLedgerEntry {
       nullable: false;
       type: 'string';
     };
-    eventTimestamp: {
-      displayName: 'EventTimestamp';
+    eventTs: {
+      displayName: 'EventTs';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -59,14 +65,26 @@ export namespace appendLotLedgerEntry {
       nullable: false;
       type: 'string';
     };
+    isImmutable: {
+      displayName: 'IsImmutable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     lotId: {
       displayName: 'LotId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    payloadHash: {
-      displayName: 'PayloadHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,10 +104,12 @@ export namespace appendLotLedgerEntry {
   };
 
   /**
-   * Appends a new immutable entry to the lot's traceability ledger.
+   * Appends an immutable traceability entry to the lot ledger.
    */
   export interface Params {
     readonly actorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,7 +117,7 @@ export namespace appendLotLedgerEntry {
 
     readonly entryId: ActionParam.PrimitiveType<'string'>;
 
-    readonly eventTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly eventTs: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly eventType: ActionParam.PrimitiveType<'string'>;
 
@@ -105,9 +125,13 @@ export namespace appendLotLedgerEntry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isImmutable?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly lotId: ActionParam.PrimitiveType<'string'>;
 
-    readonly payloadHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace appendLotLedgerEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Appends a new immutable entry to the lot's traceability ledger.
+     * Appends an immutable traceability entry to the lot ledger.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: appendLotLedgerEntry.Params,
@@ -132,29 +156,32 @@ export namespace appendLotLedgerEntry {
 }
 
 /**
- * Appends a new immutable entry to the lot's traceability ledger.
+ * Appends an immutable traceability entry to the lot ledger.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [actorId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entryId
- * @param {ActionParam.PrimitiveType<"timestamp">} eventTimestamp
+ * @param {ActionParam.PrimitiveType<"timestamp">} eventTs
  * @param {ActionParam.PrimitiveType<"string">} eventType
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isImmutable]
  * @param {ActionParam.PrimitiveType<"string">} lotId
- * @param {ActionParam.PrimitiveType<"string">} [payloadHash]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface appendLotLedgerEntry extends ActionDefinition<appendLotLedgerEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'appendLotLedgerEntry';
-    description: "Appends a new immutable entry to the lot's traceability ledger.";
+    description: 'Appends an immutable traceability entry to the lot ledger.';
     displayName: 'Append Lot Ledger Entry';
     modifiedEntities: {
       LotLedgerEntry: {

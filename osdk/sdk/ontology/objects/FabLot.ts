@@ -3,7 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Wafer } from './Wafer.js';
 import type { LotLedgerEntry } from './LotLedgerEntry.js';
-import type { SocialPost } from './SocialPost.js';
+import type { FabFlow } from './FabFlow.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +19,37 @@ import type {
 
 export namespace FabLot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currentStage'
     | 'egressPermitted'
+    | 'entryId'
     | 'executionMode'
+    | 'flowId'
     | 'governanceStatus'
-    | 'isLocked'
+    | 'isTraceable'
     | 'lotId'
     | 'lotName'
-    | 'openedAt'
-    | 'postId'
+    | 'ontologyVerificationState'
+    | 'openedTs'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'waferCount';
 
   export interface Links {
-    readonly ledgerEntries: LotLedgerEntry.ObjectSet;
-    readonly referencingPost: $SingleLinkAccessor<SocialPost>;
+    readonly flow: $SingleLinkAccessor<FabFlow>;
+    readonly lot: $SingleLinkAccessor<LotLedgerEntry>;
     readonly wafers: Wafer.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,9 +71,21 @@ export namespace FabLot {
     /**
      *   property status: active
      *
+     *   display name: 'EntryId'
+     */
+    readonly entryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FlowId'
+     */
+    readonly flowId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +95,9 @@ export namespace FabLot {
     /**
      *   property status: active
      *
-     *   display name: 'IsLocked'
+     *   display name: 'IsTraceable'
      */
-    readonly isLocked: $PropType['boolean'] | undefined;
+    readonly isTraceable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -91,15 +113,21 @@ export namespace FabLot {
     /**
      *   property status: active
      *
-     *   display name: 'OpenedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly openedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostId'
+     *   display name: 'OpenedTs'
      */
-    readonly postId: $PropType['string'] | undefined;
+    readonly openedTs: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +176,7 @@ export interface FabLot extends $ObjectTypeDefinition {
     strictProps: FabLot.StrictProps;
     requiredProps: 'lotId';
     apiName: 'FabLot';
-    description: 'An append-only lot record tracking a batch of wafers through the fabrication pipeline.';
+    description: 'A batch of wafers tracked through the fabrication pipeline with append-only ledger traceability.';
     displayName: 'Fab Lot';
     icon: {
       type: 'blueprint';
@@ -157,20 +185,26 @@ export interface FabLot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ledgerEntries: $ObjectMetadata.Link<LotLedgerEntry, true>;
-      referencingPost: $ObjectMetadata.Link<SocialPost, false>;
+      flow: $ObjectMetadata.Link<FabFlow, false>;
+      lot: $ObjectMetadata.Link<LotLedgerEntry, false>;
       wafers: $ObjectMetadata.Link<Wafer, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'lotId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,9 +226,21 @@ export interface FabLot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntryId'
+       */
+      entryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FlowId'
+       */
+      flowId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,9 +250,9 @@ export interface FabLot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLocked'
+       *   display name: 'IsTraceable'
        */
-      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isTraceable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +268,21 @@ export interface FabLot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OpenedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostId'
+       *   display name: 'OpenedTs'
        */
-      postId: $PropertyDef<'string', 'nullable', 'single'>;
+      openedTs: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
