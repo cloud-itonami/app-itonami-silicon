@@ -2,19 +2,25 @@
   "schema": "itonami-repo-ontology-classification.v1",
   "repo": "cloud-itonami/app-itonami-silicon",
   "category": "product",
-  "status": "hypothesis",
-  "operation": "keep",
-  "reason": "fleet-product",
+  "status": "confirmed",
+  "operation": "confirm",
+  "reason": "canonical-class-link",
   "deterministic": false,
   "codebookSha256": null,
   "codebookNodes": [],
   "itonamiClassRefs": [],
-  "canonicalClassRef": null,
+  "canonicalClassRef": "network-awai/network-awai-apex:ontology/domains/robotics-factory-warehouse.kotoba#SeisanLot",
   "governanceCore": {
     "repo": "com-junkawasaki/west-manifest",
     "commit": "a209aca57a39cbeaf34c75a5363b994eaca6c842",
     "interface": "gov/DomainGovernedArtifact"
   },
-  "recordSha256": "b5bf5489815e707d00bd30f53d437dcd435c8e884aaaa7ab3bf445324ac96b9e",
+  "promotion": {
+    "repo": "network-awai/network-awai-apex",
+    "module": "ontology/domains/robotics-factory-warehouse.kotoba",
+    "row": "rfw-shoukaku:silicon",
+    "scope": "codex:robotics-factory-warehouse-oac"
+  },
+  "recordSha256": "85dd451dc219793b4c95c9f583a392992d7ed923d2f615ce66cc9e74bdcae9bd",
   "authority": "assessment-only"
 }
