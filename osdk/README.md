@@ -3,7 +3,7 @@
 
 - **Ontology RID**: `ri.ontology.main.ontology.cloud-itonami-app-itonami-silicon-v1`
 - **Display Name**: Silicon Fab Orchestration Ontology
-- **Verification State**: `hypothesis`
+- **Verification State**: `confirmed` (FabLot only; the other classes stay `hypothesis`)
 - **Canonical Interface**: `gov.DomainGovernedArtifact` (zero local interface duplication)
 - **Canonical Parent Target**: `oac.SekaiShushuDomain`
 - **Cross-Ontology Links (2)**: `siliconFabOrchestrationToRepositoryAnchor` -> `gov.RepositoryAnchor`, `siliconFabOrchestrationToCanonicalParent` -> `oac.SekaiShushuDomain`
