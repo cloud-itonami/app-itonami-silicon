@@ -6,11 +6,11 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:verification-state :hypothesis)
+  (:verification-state :confirmed)
   (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-silicon")
   (:iri-base "https://itonami.cloud/ns/silicon-fab-orchestration#")
-  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba" "network-awai-apex/ontology/domains/robotics-factory-warehouse.kotoba"])
 
   (class :silicon-fab-orchestration/FabCell
     (:extends [:kotoba/Resource])
@@ -33,7 +33,7 @@
   (class :silicon-fab-orchestration/FabLot
     (:extends [:kotoba/Resource])
     (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
-    (:verification-state :hypothesis)
+    (:verification-state :confirmed)
     (:primary-key :silicon-fab-orchestration/lotId)
     (:required [:silicon-fab-orchestration/lotId :silicon-fab-orchestration/lotName :silicon-fab-orchestration/waferCount :silicon-fab-orchestration/currentStage :silicon-fab-orchestration/openedTs :silicon-fab-orchestration/isTraceable :silicon-fab-orchestration/entryId :silicon-fab-orchestration/flowId])
     (:invariant "Ledger entries are strictly append-only; no entry may be modified or deleted after sealing.")
@@ -101,6 +101,12 @@
     (:from :silicon-fab-orchestration/FabCell)
     (:target-ontology "itonami.oac.keisan.shushu")
     (:to :oac/SekaiShushuDomain)
+    (:foreign-key :silicon-fab-orchestration/canonicalTargetId))
+
+  (cross-relation :silicon-fab-orchestration/fabLotToSeisanLot
+    (:from :silicon-fab-orchestration/FabLot)
+    (:target-ontology "network-awai-apex.robotics-factory-warehouse")
+    (:to :rfw/SeisanLot)
     (:foreign-key :silicon-fab-orchestration/canonicalTargetId))
 
   (action :silicon-fab-orchestration/open-new-lot
